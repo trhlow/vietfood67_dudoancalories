@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VietFood AI - Nhận dạng món ăn Việt</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#top" aria-label="VietFood AI">
+        <img src="assets/logo.svg" alt="VietFood AI Logo">
+        <span>VietFood AI</span>
+      </a>
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a class="active" href="#top">Trang chủ</a>
+        <a href="#recognition">Nhận dạng</a>
+        <a href="#result-section">Kết quả</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="shell hero" id="recognition">
+      <div class="hero-copy">
+        <p class="app-title">Nhận dạng món ăn Việt</p>
+        <h1>Tải ảnh món ăn để AI nhận dạng</h1>
+        <p class="hero-text">
+          Hệ thống sử dụng mô hình YOLO để nhận dạng món ăn Việt Nam và tra cứu thông tin calories tương ứng.
+        </p>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="button" id="choose-button">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"/>
+            </svg>
+            Chọn ảnh
+          </button>
+          <button class="btn btn-secondary" type="button" id="predict-button" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.36-6.36-2.12 2.12M7.76 16.24l-2.12 2.12m12.72 0-2.12-2.12M7.76 7.76 5.64 5.64"/>
+              <circle cx="12" cy="12" r="4"/>
+            </svg>
+            Nhận dạng ngay
+          </button>
+        </div>
+
+        <input id="image-input" type="file" accept=".jpg,.jpeg,.png,.jfif,.webp,image/*" hidden>
+        <p class="selected-file" id="selected-file">Chưa chọn ảnh. Có thể dùng ảnh trong thư mục test_images.</p>
+      </div>
+
+      <div class="upload-card">
+        <div class="preview-frame">
+          <img id="preview-image" src="assets/pho-hero.png" alt="Ảnh món ăn đang chờ nhận dạng">
+          <div class="scan-overlay" id="scan-overlay">
+            <div class="scan-label" id="scan-label">Sẵn sàng nhận dạng</div>
+          </div>
+        </div>
+
+        <button class="drop-zone" id="drop-zone" type="button">
+          <span class="drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5M8 9l4-4 4 4M12 5v11"/>
+            </svg>
+          </span>
+          <span>Kéo thả ảnh hoặc nhấn để tải lên</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="shell results" id="result-section">
+      <div class="section-heading">
+        <span></span>
+        <h2>Kết quả nhận dạng</h2>
+        <span></span>
+      </div>
+
+      <div class="alert hidden" id="error-alert"></div>
+
+      <div class="empty-state" id="empty-state">
+        <h3>Chưa có kết quả</h3>
+        <p>Chọn một ảnh món ăn, sau đó bấm “Nhận dạng ngay” để xem class AI và thông tin calories.</p>
+      </div>
+
+      <div class="result-grid hidden" id="result-grid">
+        <article class="main-result-card">
+          <div>
+            <p class="card-label">Món ăn được nhận diện</p>
+            <h3 id="top-food-name">Chưa có dữ liệu</h3>
+            <div class="chips">
+              <span class="chip chip-primary" id="top-class-name">Class AI</span>
+              <span class="chip chip-warm" id="top-confidence">Độ tin cậy: 0%</span>
+            </div>
+          </div>
+
+          <div class="calorie-box">
+            <p>Lượng Calories ước tính</p>
+            <div>
+              <strong id="top-calories">Chưa có dữ liệu</strong>
+              <span id="top-calorie-unit">kcal / khẩu phần</span>
+            </div>
+          </div>
+
+          <dl class="nutrition-list">
+            <div>
+              <dt>Khẩu phần</dt>
+              <dd id="serving-size">Chưa có dữ liệu</dd>
+            </div>
+            <div>
+              <dt>Khối lượng ước tính</dt>
+              <dd id="serving-weight">Chưa có dữ liệu</dd>
+            </div>
+            <div>
+              <dt>Calories / 100g</dt>
+              <dd id="calories-100g">Chưa có dữ liệu</dd>
+            </div>
+            <div>
+              <dt>Khoảng calories</dt>
+              <dd id="calories-range">Chưa có dữ liệu</dd>
+            </div>
+            <div>
+              <dt>Độ tin cậy dữ liệu</dt>
+              <dd id="nutrition-confidence">Chưa có dữ liệu</dd>
+            </div>
+            <div>
+              <dt>Nguồn dữ liệu</dt>
+              <dd id="source-used">Chưa có dữ liệu</dd>
+            </div>
+          </dl>
+        </article>
+
+        <div class="result-details">
+          <article class="info-panel" id="nutrition-message-card">
+            <h3>Ghi chú</h3>
+            <p id="nutrition-note">Calories chỉ là ước lượng theo khẩu phần chuẩn trong dataset.</p>
+          </article>
+
+          <article class="info-panel">
+            <h3>Danh sách detection</h3>
+            <div class="detections-list" id="detections-list"></div>
+          </article>
+        </div>
+      </div>
+
+      <p class="footnote">
+        * Calories chỉ mang tính ước lượng theo khẩu phần chuẩn. Kết quả thực tế có thể thay đổi tùy theo cách chế biến.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.svg" alt="Logo">
+        <strong>VietFood AI</strong>
+        <span>Đồ án nhận dạng món ăn Việt Nam bằng YOLO</span>
+      </div>
+      <span>Demo local upload ảnh và tra cứu calories</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

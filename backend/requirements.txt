@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+ultralytics
+pillow
+pandas
+pyyaml
+python-multipart
+numpy
